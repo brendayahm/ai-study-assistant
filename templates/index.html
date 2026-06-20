@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Study Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f7f7f7;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        select, input, button {
+            margin-top: 12px;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .response, .upload-info, .tool-info {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            border: 1px solid #ddd;
+        }
+
+        .note {
+            color: #555;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Study Assistant</h1>
+
+    <p>
+        Ask a study question, paste lecture notes, or upload a text file.
+        The uploaded file is saved to Google Cloud Storage.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <label for="mode">Choose a study task:</label>
+        <br>
+        <select name="mode" id="mode">
+            <option value="general">General Question</option>
+            <option value="summary">Summarize Notes</option>
+            <option value="quiz">Generate Quiz</option>
+            <option value="flashcards">Generate Flashcards</option>
+            <option value="explain">Explain Concept</option>
+            <option value="study_plan">Create Study Plan</option>
+        </select>
+
+        <br><br>
+
+        <label for="study_file">Upload study notes:</label>
+        <br>
+        <input type="file" name="study_file" id="study_file" accept=".txt,.pdf">
+
+        <p class="note">
+            Tip: Upload .txt notes for AI summarization. PDFs are saved to Cloud Storage in this version.
+        </p>
+
+        <textarea name="user_input" placeholder="Example: Create a quiz from these notes, or explain recursion in Java."></textarea>
+
+        <br>
+
+        <button type="submit">Ask Assistant</button>
+    </form>
+
+    {% if uploaded_file_name %}
+    <div class="upload-info">
+        <h2>Cloud Storage Upload</h2>
+        <p><strong>Uploaded file:</strong> {{ uploaded_file_name }}</p>
+        <p><strong>Bucket:</strong> {{ bucket_name }}</p>
+        <p><strong>Storage path:</strong> {{ cloud_storage_path }}</p>
+    </div>
+    {% endif %}
+
+    {% if tool_results %}
+    <div class="tool-info">
+        <h2>External Tool Result</h2>
+        <p><strong>Tool used:</strong> {{ tool_results.tool_used }}</p>
+        <p><strong>Word count:</strong> {{ tool_results.word_count }}</p>
+        <p><strong>Character count:</strong> {{ tool_results.character_count }}</p>
+        <p><strong>Estimated reading time:</strong> {{ tool_results.estimated_reading_minutes }} minutes</p>
+    </div>
+    {% endif %}
+
+    {% if response %}
+    <div class="response">
+        <h2>Assistant Response</h2>
+        <p>{{ response }}</p>
+    </div>
+    {% endif %}
+</body>
+</html>
